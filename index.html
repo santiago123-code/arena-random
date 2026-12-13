@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArenaRandom</title>
+  <title>ArenaRandom — Dinámicas Ágiles para Gaming y Creadores</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="shortcut icon" type="image/png" href="logo.png" />
   <style>
@@ -28,6 +28,10 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
       background:
@@ -36,7 +40,7 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.42;
+      line-height: 1.48;
     }
 
     .wrap {
@@ -92,7 +96,24 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
     }
 
     .grid {
@@ -299,14 +320,83 @@
     }
 
     .ad-slot {
-      margin-top: 1.15rem;
+      margin-top: 1.25rem;
       background: rgba(16, 23, 38, 0.65);
       border: 1px dashed var(--border);
       border-radius: 11px;
-      padding: 0.68rem;
+      padding: 0.75rem;
       text-align: center;
       color: var(--muted);
       font-size: 0.76rem;
+    }
+
+    /* Secciones informativas y legales */
+    .info-section {
+      margin-top: 1.75rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-card {
+      background: rgba(21, 30, 49, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .info-card h3 {
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .info-card h3::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 15px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    }
+
+    .info-card p, .info-card li {
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .info-card ul {
+      padding-left: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    footer {
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -317,10 +407,15 @@
         <img src="logo.png" alt="Logo de ArenaRandom" class="logo-img" />
         <div>
           <div class="logo">Arena<span>Random</span></div>
-          <div class="sub">Dinámicas rápidas y compactas para gamers y creadores.</div>
+          <div class="sub">Dinámicas rápidas y compactas para partidas, equipos y creadores.</div>
         </div>
       </div>
       <div class="header-actions">
+        <nav class="nav-links" aria-label="Navegación rápida">
+          <a href="#acerca">Acerca de</a>
+          <a href="#privacidad">Privacidad</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
         <button id="soundToggleBtn" class="btn-secondary" title="Activar o silenciar sonido del temporizador">
           Sonido: ON
         </button>
@@ -449,9 +544,44 @@
       </section>
     </main>
 
+    <!-- Espacio reservado para publicidad no intrusiva -->
     <div class="ad-slot">
-      Espacio reservado para anuncio o patrocinio discreto al publicar en web.
+      Espacio publicitario reservado — ArenaRandom se mantiene 100% gratuito gracias a anuncios discretos.
     </div>
+
+    <!-- Sección Acerca de y Política de Privacidad -->
+    <section class="info-section" aria-label="Información del sitio">
+      <article id="acerca" class="info-card">
+        <h3>Acerca de ArenaRandom</h3>
+        <p>
+          <strong>ArenaRandom</strong> es una caja de herramientas web gratuita creada para jugadores, grupos de amigos, organizadores de partidas personalizadas y creadores de contenido.
+        </p>
+        <ul>
+          <li><strong>Retos y Roles:</strong> rompe la rutina de cualquier sesión sorteando reglas o posiciones al azar en segundos.</li>
+          <li><strong>Nombres y Equipos:</strong> genera identidades para clanes o divide jugadores de forma imparcial sin registros ni descargas.</li>
+          <li><strong>Ganchos y Crono:</strong> apoya tus directos, clips y rondas cronometradas desde PC o móvil.</li>
+        </ul>
+      </article>
+
+      <article id="privacidad" class="info-card">
+        <h3>Política de Privacidad</h3>
+        <p>
+          En <strong>ArenaRandom</strong> respetamos tu privacidad. No solicitamos registro, contraseñas ni datos personales para utilizar nuestras herramientas.
+        </p>
+        <ul>
+          <li><strong>Procesamiento local:</strong> los nombres de jugadores, retos personalizados y sorteos se ejecutan directamente en tu navegador y no se envían a servidores externos.</li>
+          <li><strong>Cookies y publicidad de terceros:</strong> este sitio puede mostrar anuncios de terceros (como Google AdSense u otras redes). Dichos proveedores pueden emplear cookies o identificadores para mostrar anuncios relevantes según tus visitas a este y otros sitios web.</li>
+          <li><strong>Control del usuario:</strong> puedes desactivar o gestionar las cookies desde la configuración de tu navegador en cualquier momento.</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer id="contacto">
+      <div>© 2026 ArenaRandom — Herramientas gratuitas para gaming y creadores.</div>
+      <div>
+        Sugerencias o contacto: <a href="mailto:contacto@arenarandom.app">contacto@arenarandom.app</a>
+      </div>
+    </footer>
   </div>
 
   <script>
