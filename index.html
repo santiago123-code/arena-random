@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArenaRandom</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="shortcut icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #101726;
+      --card: #151e31;
+      --card-hover: #1b2740;
+      --border: rgba(148, 163, 184, 0.15);
+      --border-hot: rgba(56, 189, 248, 0.5);
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.42;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .logo-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+      transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+    }
+
+    .panel:hover {
+      border-color: rgba(148, 163, 184, 0.3);
+      background: var(--card-hover);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .panel h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .panel-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .panel p.desc {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .result-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.72rem 0.8rem;
+      min-height: 66px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 0.98rem;
+      font-weight: 700;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .result-box.rolling {
+      border-color: var(--border-hot);
+      color: var(--accent);
+      transform: scale(0.99);
+    }
+
+    .result-box.pop {
+      animation: popIn 0.24s ease;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); background: rgba(56, 189, 248, 0.12); }
+      100% { transform: scale(1); background: var(--surface); }
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .timer-display.urgent {
+      color: var(--warn);
+      animation: pulseWarn 0.7s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { opacity: 1; }
+      to { opacity: 0.55; }
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.44rem 0.65rem;
+      font-size: 0.84rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"], select {
+      flex: 1;
+      min-width: 115px;
+    }
+
+    input[type="number"] {
+      width: 68px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 58px;
+      max-height: 110px;
+      resize: vertical;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 0.46rem 0.78rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary.muted-off {
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    .teams-output {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .team-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.65rem;
+      animation: popIn 0.2s ease;
+    }
+
+    .team-box h3 {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .team-box ul {
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .msg {
+      color: var(--ok);
+      font-size: 0.76rem;
+      min-height: 1.05em;
+    }
+
+    .ad-slot {
+      margin-top: 1.15rem;
+      background: rgba(16, 23, 38, 0.65);
+      border: 1px dashed var(--border);
+      border-radius: 11px;
+      padding: 0.68rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand-group">
+        <img src="logo.png" alt="Logo de ArenaRandom" class="logo-img" />
+        <div>
+          <div class="logo">Arena<span>Random</span></div>
+          <div class="sub">Dinámicas rápidas y compactas para gamers y creadores.</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggleBtn" class="btn-secondary" title="Activar o silenciar sonido del temporizador">
+          Sonido: ON
+        </button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- 1. Retos -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Retos Express</h2>
+          <span class="panel-tag">24 sorteos</span>
+        </div>
+        <p class="desc">Reglas rápidas para darle sabor a la ronda.</p>
+        <div id="challengeResult" class="result-box">Pulsa Sortear</div>
+        <div class="controls-row">
+          <button id="spinBtn" class="btn-primary" style="flex: 1;">Sortear</button>
+          <button id="copyChallengeBtn" class="btn-secondary">Copiar</button>
+        </div>
+        <div class="controls-row">
+          <input id="newChallengeInput" type="text" placeholder="Nuevo reto..." />
+          <button id="addChallengeBtn" class="btn-secondary">+</button>
+        </div>
+        <div id="challengeMsg" class="msg"></div>
+      </section>
+
+      <!-- 2. Nombres y Squads -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Nombres &amp; Squads</h2>
+          <span class="panel-tag">Generador</span>
+        </div>
+        <p class="desc">Apodos, tags o nombres de equipo al vuelo.</p>
+        <div id="nameResult" class="result-box">Genera un nombre</div>
+        <div class="controls-row">
+          <select id="styleSelect" aria-label="Estilo de nombre">
+            <option value="tag">Tag + Apodo</option>
+            <option value="squad">Equipo / Clan</option>
+            <option value="arcade">Arcade / Neon</option>
+          </select>
+          <button id="genNameBtn" class="btn-primary">Generar</button>
+          <button id="copyNameBtn" class="btn-secondary">Copiar</button>
+        </div>
+        <div id="nameMsg" class="msg"></div>
+      </section>
+
+      <!-- 3. Roles -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Ruleta de Roles</h2>
+          <span class="panel-tag">14 roles</span>
+        </div>
+        <p class="desc">Reparte funciones o estilos sin discusiones.</p>
+        <div id="roleResult" class="result-box">Sortea un rol</div>
+        <div class="controls-row">
+          <button id="roleBtn" class="btn-primary" style="flex: 1;">Sortear rol</button>
+          <button id="copyRoleBtn" class="btn-secondary">Copiar</button>
+        </div>
+        <div class="controls-row">
+          <input id="newRoleInput" type="text" placeholder="Nuevo rol..." />
+          <button id="addRoleBtn" class="btn-secondary">+</button>
+        </div>
+        <div id="roleMsg" class="msg"></div>
+      </section>
+
+      <!-- 4. Ganchos / Dinámicas para creadores -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Ganchos &amp; Dinámicas</h2>
+          <span class="panel-tag">Creadores</span>
+        </div>
+        <p class="desc">Ideas cortas para clips, retos en vivo o títulos.</p>
+        <div id="hookResult" class="result-box">Saca una idea</div>
+        <div class="controls-row">
+          <select id="hookModeSelect" aria-label="Tipo de idea">
+            <option value="clip">Clip / Short</option>
+            <option value="live">Directo / Chat</option>
+            <option value="twist">Giro de partida</option>
+          </select>
+          <button id="genHookBtn" class="btn-primary">Lanzar</button>
+          <button id="copyHookBtn" class="btn-secondary">Copiar</button>
+        </div>
+        <div id="hookMsg" class="msg"></div>
+      </section>
+
+      <!-- 5. Temporizador -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Temporizador</h2>
+          <span class="panel-tag">Crono</span>
+        </div>
+        <p class="desc">Cuenta atrás para rondas o retos cronometrados.</p>
+        <div class="result-box">
+          <span id="timerDisplay" class="timer-display">01:00</span>
+        </div>
+        <div class="controls-row">
+          <button class="btn-secondary preset-btn" data-sec="30">30s</button>
+          <button class="btn-secondary preset-btn" data-sec="60">1m</button>
+          <button class="btn-secondary preset-btn" data-sec="90">90s</button>
+          <button class="btn-secondary preset-btn" data-sec="180">3m</button>
+        </div>
+        <div class="controls-row">
+          <button id="startTimerBtn" class="btn-primary" style="flex: 1;">Iniciar</button>
+          <button id="pauseTimerBtn" class="btn-secondary">Pausar</button>
+          <button id="resetTimerBtn" class="btn-secondary">Reset</button>
+        </div>
+        <div id="timerMsg" class="msg"></div>
+      </section>
+
+      <!-- 6. Repartidor de equipos -->
+      <section class="panel" style="grid-column: 1 / -1;">
+        <div class="panel-head">
+          <h2>Repartidor de Equipos</h2>
+          <span class="panel-tag">Squads / Customs</span>
+        </div>
+        <p class="desc">Escribe nombres separados por coma o salto de línea y divídelos al azar.</p>
+        <textarea id="playersInput" placeholder="Ej: Alex, Santi, Leo, Dani, Nico, Vale"></textarea>
+        <div class="controls-row">
+          <label for="teamCountInput" style="font-size: 0.82rem; color: var(--muted);">Equipos:</label>
+          <input id="teamCountInput" type="number" min="2" max="8" value="2" />
+          <button id="splitTeamsBtn" class="btn-primary">Repartir</button>
+          <button id="copyTeamsBtn" class="btn-secondary">Copiar</button>
+        </div>
+        <div id="teamsOutput" class="teams-output"></div>
+        <div id="teamsMsg" class="msg"></div>
+      </section>
+    </main>
+
+    <div class="ad-slot">
+      Espacio reservado para anuncio o patrocinio discreto al publicar en web.
+    </div>
+  </div>
+
+  <script>
+    const challenges = [
+      "Solo corto alcance esta ronda",
+      "Sin curaciones hasta el minuto 3",
+      "El último en caer elige el siguiente mapa",
+      "Jugar sin audio del juego (solo voz)",
+      "Rotar posiciones cada ronda",
+      "Usar solo lo primero que encuentres",
+      "No puedes quedarte quieto más de 2 segundos",
+      "Solo un cargador/uso antes de cambiar de opción",
+      "Hablar con tono serio todo el reto",
+      "Cero mira telescópica o zoom",
+      "El primero con baja/punto elige la siguiente regla",
+      "Avanzar siempre pegado a cobertura/pared",
+      "Ronda silenciosa: solo avisos cortos de 2 palabras",
+      "Prohibido retroceder una vez entras a zona",
+      "Usar solo equipamiento básico o de inicio",
+      "El MVP de la ronda pone condición al siguiente turno",
+      "Jugar con sensibilidad/ritmo más alto de lo normal",
+      "No gastar recursos extra hasta la mitad del tiempo",
+      "Todos van juntos o nadie entra",
+      "Un solo intento por jugada arriesgada",
+      "Ganar sin usar habilidad/ventaja principal",
+      "Cambiar de arma/opción tras cada eliminación",
+      "Último en pie decide si hay revancha",
+      "Velocidad máxima: cero tiempo muerto"
+    ];
+
+    const roles = [
+      "Entrada / Agresivo",
+      "Soporte / Cobertura",
+      "Estratega / Llamadas",
+      "Flanqueo / Reconocimiento",
+      "Flex / Comodín",
+      "Ancla / Defensa",
+      "Cazador de Clutch",
+      "Iniciador de Rush",
+      "Control de Espacio",
+      "Retaguardia / Limpieza",
+      "Creador de Clips",
+      "Hype del Grupo",
+      "Scout de Info",
+      "Último Recurso"
+    ];
+
+    const hooksByMode = {
+      clip: [
+        "Esto salió mejor de lo que esperaba...",
+        "La jugada más arriesgada de toda la sesión",
+        "Por esto nunca hay que rendirse en el último segundo",
+        "3 errores comunes y cómo evitarlos en 15s",
+        "No me creía que entrara esa jugada",
+        "El giro que nadie vio venir",
+        "Así se salva una ronda imposible",
+        "Un segundo tarde y era historia"
+      ],
+      live: [
+        "El chat decide el siguiente reto en 10 segundos",
+        "Si perdemos esta, cambiamos de regla",
+        "Ronda express: primer fallo paga penitencia",
+        "Debate rápido: ¿qué estrategia rinde más hoy?",
+        "Votación express: ¿agresivo o seguro?",
+        "Reto del chat: 1 minuto a máxima presión",
+        "¿Quién aguanta más sin caer en este reto?",
+        "Si sale bien, hacemos doble ronda"
+      ],
+      twist: [
+        "Misma estrategia, pero en cámara lenta/pausado",
+        "Intercambio de puestos a mitad de partida",
+        "Solo decisiones rápidas de 2 segundos",
+        "Modo supervivencia: cero riesgos innecesarios",
+        "Se invierte el orden: el último va primero",
+        "Todos con el mismo estilo de juego",
+        "Muerte súbita: al primer error, cambio",
+        "Sin plan previo: improvisación total"
+      ]
+    };
+
+    const prefixes = ["VX", "NEO", "KAI", "ZERO", "HEX", "NOVA", "DARK", "APEX", "SOL", "KRON", "ECHO", "ZED"];
+    const cores = ["Byte", "Pulse", "Drift", "Rift", "Valk", "Storm", "Cipher", "Blitz", "Flux", "Nova", "Vex", "Orion"];
+    const suffixes = ["99", "HQ", "X", "Lab", "Crew", "Pro", "Core", "OG", "07", "Prime", "Arc", "Box"];
+    const squadWords = ["Syndicate", "Collective", "Vanguard", "Unit", "Sector", "Division", "Squad", "Guild"];
+
+    let soundEnabled = true;
+    let lastChallenge = "";
+    let currentChallenge = "";
+    let currentName = "";
+    let currentRole = "";
+    let currentHook = "";
+    let lastTeamsText = "";
+
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "Sonido: ON" : "Sonido: OFF";
+      soundToggleBtn.classList.toggle("muted-off", !soundEnabled);
+    });
+
+    function playBeep() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(740, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch {}
+    }
+
+    function pickRandom(arr, exclude = "") {
+      if (arr.length === 1) return arr[0];
+      let candidate = arr[Math.floor(Math.random() * arr.length)];
+      while (candidate === exclude) {
+        candidate = arr[Math.floor(Math.random() * arr.length)];
+      }
+      return candidate;
+    }
+
+    function animateRoll(boxEl, pool, onDone, exclude = "") {
+      boxEl.classList.remove("pop");
+      boxEl.classList.add("rolling");
+      let ticks = 0;
+      const timer = setInterval(() => {
+        boxEl.textContent = pickRandom(pool);
+        ticks++;
+        if (ticks >= 7) {
+          clearInterval(timer);
+          const finalVal = pickRandom(pool, exclude);
+          boxEl.textContent = finalVal;
+          boxEl.classList.remove("rolling");
+          void boxEl.offsetWidth;
+          boxEl.classList.add("pop");
+          onDone(finalVal);
+        }
+      }, 55);
+    }
+
+    async function copyText(text, msgEl) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        msgEl.textContent = "Copiado.";
+      } catch {
+        msgEl.textContent = "Copia manual.";
+      }
+    }
+
+    // 1. Retos
+    const challengeResult = document.getElementById("challengeResult");
+    const spinBtn = document.getElementById("spinBtn");
+    const challengeMsg = document.getElementById("challengeMsg");
+
+    spinBtn.addEventListener("click", () => {
+      spinBtn.disabled = true;
+      challengeMsg.textContent = "";
+      animateRoll(
+        challengeResult,
+        challenges,
+        (val) => {
+          currentChallenge = val;
+          lastChallenge = val;
+          spinBtn.disabled = false;
+        },
+        lastChallenge
+      );
+    });
+
+    document.getElementById("addChallengeBtn").addEventListener("click", () => {
+      const input = document.getElementById("newChallengeInput");
+      const val = input.value.trim();
+      if (!val) return;
+      challenges.push(val);
+      currentChallenge = val;
+      lastChallenge = val;
+      challengeResult.textContent = val;
+      input.value = "";
+      challengeMsg.textContent = "Agregado.";
+    });
+
+    document.getElementById("copyChallengeBtn").addEventListener("click", () => {
+      copyText(currentChallenge, challengeMsg);
+    });
+
+    // 2. Nombres
+    const nameResult = document.getElementById("nameResult");
+    const styleSelect = document.getElementById("styleSelect");
+    const nameMsg = document.getElementById("nameMsg");
+
+    function makeName() {
+      const p = pickRandom(prefixes);
+      const c = pickRandom(cores);
+      const s = pickRandom(suffixes);
+      const w = pickRandom(squadWords);
+      const style = styleSelect.value;
+      if (style === "squad") return `${c} ${w}`;
+      if (style === "arcade") return `${c}_${s}`;
+      return `[${p}] ${c}${s}`;
+    }
+
+    document.getElementById("genNameBtn").addEventListener("click", () => {
+      nameMsg.textContent = "";
+      const samplePool = Array.from({ length: 8 }, makeName);
+      animateRoll(nameResult, samplePool, (val) => {
+        currentName = val;
+      });
+    });
+
+    document.getElementById("copyNameBtn").addEventListener("click", () => {
+      copyText(currentName, nameMsg);
+    });
+
+    // 3. Roles
+    const roleResult = document.getElementById("roleResult");
+    const roleMsg = document.getElementById("roleMsg");
+
+    document.getElementById("roleBtn").addEventListener("click", () => {
+      roleMsg.textContent = "";
+      animateRoll(
+        roleResult,
+        roles,
+        (val) => {
+          currentRole = val;
+        },
+        currentRole
+      );
+    });
+
+    document.getElementById("addRoleBtn").addEventListener("click", () => {
+      const input = document.getElementById("newRoleInput");
+      const val = input.value.trim();
+      if (!val) return;
+      roles.push(val);
+      currentRole = val;
+      roleResult.textContent = val;
+      input.value = "";
+      roleMsg.textContent = "Agregado.";
+    });
+
+    document.getElementById("copyRoleBtn").addEventListener("click", () => {
+      copyText(currentRole, roleMsg);
+    });
+
+    // 4. Ganchos / Dinámicas para creadores
+    const hookResult = document.getElementById("hookResult");
+    const hookModeSelect = document.getElementById("hookModeSelect");
+    const hookMsg = document.getElementById("hookMsg");
+
+    document.getElementById("genHookBtn").addEventListener("click", () => {
+      hookMsg.textContent = "";
+      const pool = hooksByMode[hookModeSelect.value] || hooksByMode.clip;
+      animateRoll(
+        hookResult,
+        pool,
+        (val) => {
+          currentHook = val;
+        },
+        currentHook
+      );
+    });
+
+    document.getElementById("copyHookBtn").addEventListener("click", () => {
+      copyText(currentHook, hookMsg);
+    });
+
+    // 5. Temporizador
+    let baseSeconds = 60;
+    let remaining = 60;
+    let intervalId = null;
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerMsg = document.getElementById("timerMsg");
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const secs = String(remaining % 60).padStart(2, "0");
+      timerDisplay.textContent = `${mins}:${secs}`;
+      timerDisplay.classList.toggle("urgent", remaining > 0 && remaining <= 10);
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearInterval(intervalId);
+        intervalId = null;
+        baseSeconds = Number(btn.dataset.sec);
+        remaining = baseSeconds;
+        timerMsg.textContent = "";
+        updateTimerUI();
+      });
+    });
+
+    document.getElementById("startTimerBtn").addEventListener("click", () => {
+      if (intervalId || remaining <= 0) return;
+      timerMsg.textContent = "Corriendo...";
+      intervalId = setInterval(() => {
+        remaining--;
+        updateTimerUI();
+        if (remaining <= 0) {
+          clearInterval(intervalId);
+          intervalId = null;
+          timerMsg.textContent = "¡Tiempo!";
+          playBeep();
+        }
+      }, 1000);
+    });
+
+    document.getElementById("pauseTimerBtn").addEventListener("click", () => {
+      clearInterval(intervalId);
+      intervalId = null;
+      if (remaining > 0) timerMsg.textContent = "Pausado.";
+    });
+
+    document.getElementById("resetTimerBtn").addEventListener("click", () => {
+      clearInterval(intervalId);
+      intervalId = null;
+      remaining = baseSeconds;
+      timerMsg.textContent = "";
+      updateTimerUI();
+    });
+
+    updateTimerUI();
+
+    // 6. Repartidor de equipos
+    const playersInput = document.getElementById("playersInput");
+    const teamCountInput = document.getElementById("teamCountInput");
+    const teamsOutput = document.getElementById("teamsOutput");
+    const teamsMsg = document.getElementById("teamsMsg");
+
+    document.getElementById("splitTeamsBtn").addEventListener("click", () => {
+      const names = playersInput.value
+        .split(/[\n,]+/)
+        .map((n) => n.trim())
+        .filter(Boolean);
+
+      const count = Math.max(2, Math.min(8, Number(teamCountInput.value) || 2));
+
+      if (names.length < 2) {
+        teamsMsg.textContent = "Escribe al menos 2 nombres.";
+        return;
+      }
+
+      for (let i = names.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [names[i], names[j]] = [names[j], names[i]];
+      }
+
+      const buckets = Array.from({ length: count }, () => []);
+      names.forEach((name, idx) => {
+        buckets[idx % count].push(name);
+      });
+
+      teamsOutput.innerHTML = buckets
+        .map(
+          (members, idx) => `
+          <div class="team-box">
+            <h3>Equipo ${idx + 1}</h3>
+            <ul>${members.map((m) => `<li>• ${m}</li>`).join("") || "<li>—</li>"}</ul>
+          </div>
+        `
+        )
+        .join("");
+
+      lastTeamsText = buckets
+        .map((members, idx) => `Equipo ${idx + 1}: ${members.join(", ") || "—"}`)
+        .join("\n");
+
+      teamsMsg.textContent = `${count} equipos listos.`;
+    });
+
+    document.getElementById("copyTeamsBtn").addEventListener("click", () => {
+      copyText(lastTeamsText, teamsMsg);
+    });
+  </script>
+</body>
+</html>
