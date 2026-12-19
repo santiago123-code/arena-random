@@ -398,6 +398,86 @@
     footer a:hover {
       text-decoration: underline;
     }
+
+    /* Modal de Contacto */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border-hot);
+      border-radius: 15px;
+      padding: 1.4rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .modal-card h3 {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .modal-card p.desc {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .contact-email-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.95rem;
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
@@ -414,7 +494,7 @@
         <nav class="nav-links" aria-label="Navegación rápida">
           <a href="#acerca">Acerca de</a>
           <a href="#privacidad">Privacidad</a>
-          <a href="#contacto">Contacto</a>
+          <a href="#contacto" id="openContactBtn">Contacto</a>
         </nav>
         <button id="soundToggleBtn" class="btn-secondary" title="Activar o silenciar sonido del temporizador">
           Sonido: ON
@@ -546,7 +626,7 @@
 
     <!-- Espacio reservado para publicidad no intrusiva -->
     <div class="ad-slot">
-      Espacio publicitario reservado 
+      Espacio publicitario reservado
     </div>
 
     <!-- Sección Acerca de y Política de Privacidad -->
@@ -579,9 +659,24 @@
     <footer id="contacto">
       <div>© ArenaRandom 2026 — Herramientas gratuitas para gaming y creadores.</div>
       <div>
-        Sugerencias o contacto: <a href="mailto:contacto@arenarandom.app"target="_blank" rel="noopener noreferrer">contacto@arenarandom.app</a>
+        Sugerencias o contacto: <a href="mailto:contacto@arenarandom.app" target="_blank" rel="noopener noreferrer">contacto@arenarandom.app</a>
       </div>
     </footer>
+  </div>
+
+  <!-- Cartel / Modal de Contacto -->
+  <div id="contactModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="contactTitle">
+      <button id="closeContactBtn" class="modal-close" aria-label="Cerrar">✕</button>
+      <h3 id="contactTitle">Contacto</h3>
+      <p class="desc">¿Tienes sugerencias, errores que reportar o propuestas para ArenaRandom? Escríbenos a:</p>
+      <div class="contact-email-box">contacto@arenarandom.app</div>
+      <div class="controls-row">
+        <a href="mailto:contacto@arenarandom.app" target="_blank" rel="noopener noreferrer" class="btn-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 0.5rem 0.78rem; border-radius: 8px; font-size: 0.82rem; font-weight: 700;">Enviar correo</a>
+        <button id="copyEmailModalBtn" class="btn-secondary" style="flex: 1;">Copiar correo</button>
+      </div>
+      <div id="contactModalMsg" class="msg" style="text-align: center;"></div>
+    </div>
   </div>
 
   <script>
@@ -960,6 +1055,41 @@
 
     document.getElementById("copyTeamsBtn").addEventListener("click", () => {
       copyText(lastTeamsText, teamsMsg);
+    });
+
+    // Modal de Contacto
+    const contactModal = document.getElementById("contactModal");
+    const openContactBtn = document.getElementById("openContactBtn");
+    const closeContactBtn = document.getElementById("closeContactBtn");
+    const copyEmailModalBtn = document.getElementById("copyEmailModalBtn");
+    const contactModalMsg = document.getElementById("contactModalMsg");
+
+    openContactBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      contactModal.classList.add("open");
+      contactModal.setAttribute("aria-hidden", "false");
+      contactModalMsg.textContent = "";
+    });
+
+    function closeContactModal() {
+      contactModal.classList.remove("open");
+      contactModal.setAttribute("aria-hidden", "true");
+    }
+
+    closeContactBtn.addEventListener("click", closeContactModal);
+
+    contactModal.addEventListener("click", (e) => {
+      if (e.target === contactModal) closeContactModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && contactModal.classList.contains("open")) {
+        closeContactModal();
+      }
+    });
+
+    copyEmailModalBtn.addEventListener("click", () => {
+      copyText("contacto@arenarandom.app", contactModalMsg);
     });
   </script>
 </body>
