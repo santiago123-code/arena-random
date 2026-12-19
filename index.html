@@ -20,6 +20,7 @@
       --muted: #94a3b8;
       --ok: #22c55e;
       --warn: #f59e0b;
+      --err: #f87171;
     }
 
     * {
@@ -263,12 +264,17 @@
       transform: scale(0.96);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #06101d;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       filter: brightness(1.08);
     }
 
@@ -278,7 +284,7 @@
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       border-color: var(--accent);
     }
 
@@ -319,6 +325,10 @@
       min-height: 1.05em;
     }
 
+    .msg.error {
+      color: var(--err);
+    }
+
     .ad-slot {
       margin-top: 1.25rem;
       background: rgba(16, 23, 38, 0.65);
@@ -330,7 +340,6 @@
       font-size: 0.76rem;
     }
 
-    /* Secciones informativas y legales */
     .info-section {
       margin-top: 1.75rem;
       display: grid;
@@ -389,6 +398,74 @@
       color: var(--muted);
       font-size: 0.8rem;
     }
+
+    /* Modal de Contacto */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      animation: popIn 0.18s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .modal-head h3 {
+      font-size: 1.05rem;
+    }
+
+    .modal-close {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-group label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .honeypot {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -405,6 +482,7 @@
         <nav class="nav-links" aria-label="Navegación rápida">
           <a href="#acerca">Acerca de</a>
           <a href="#privacidad">Privacidad</a>
+          <a href="#contacto" id="openContactBtn">Contacto</a>
         </nav>
         <button id="soundToggleBtn" class="btn-secondary" title="Activar o silenciar sonido del temporizador">
           Sonido: ON
@@ -569,6 +647,41 @@
     <footer>
       <div>© ArenaRandom 2026 — Herramientas gratuitas para gaming y creadores.</div>
     </footer>
+  </div>
+
+  <!-- Modal de Contacto -->
+  <div id="contactModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="contactTitle">Enviar sugerencia o queja</h3>
+        <button id="closeContactBtn" class="modal-close" aria-label="Cerrar modal">✕</button>
+      </div>
+      <p class="desc">Tu mensaje llegará directo a mi correo sin que tengas que abrir ninguna app.</p>
+      <form id="contactForm">
+        <div class="field-group">
+          <label for="contactType">Tipo de mensaje</label>
+          <select id="contactType" name="tipo">
+            <option value="Sugerencia">Sugerencia</option>
+            <option value="Reporte de error">Reporte de error</option>
+            <option value="Queja">Queja</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-top: 0.55rem;">
+          <label for="contactSender">Tu correo o apodo (opcional)</label>
+          <input id="contactSender" name="remitente" type="text" placeholder="tu@correo.com" />
+        </div>
+        <div class="field-group" style="margin-top: 0.55rem;">
+          <label for="contactMessage">Mensaje</label>
+          <textarea id="contactMessage" name="mensaje" required placeholder="Escribe aquí tu idea o falla..."></textarea>
+        </div>
+        <input type="text" name="_gotcha" class="honeypot" tabindex="-1" autocomplete="off" />
+        <div class="controls-row" style="margin-top: 0.75rem;">
+          <button id="sendContactBtn" type="submit" class="btn-primary" style="flex: 1;">Enviar mensaje</button>
+          <button id="cancelContactBtn" type="button" class="btn-secondary">Cancelar</button>
+        </div>
+        <div id="contactModalMsg" class="msg" style="margin-top: 0.45rem;"></div>
+      </form>
+    </div>
   </div>
 
   <script>
@@ -947,6 +1060,77 @@
 
     document.getElementById("copyTeamsBtn").addEventListener("click", () => {
       copyText(lastTeamsText, teamsMsg);
+    });
+
+    // 7. Modal de Contacto (Formspree)
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/xjyrelyj";
+    const contactModal = document.getElementById("contactModal");
+    const openContactBtn = document.getElementById("openContactBtn");
+    const closeContactBtn = document.getElementById("closeContactBtn");
+    const cancelContactBtn = document.getElementById("cancelContactBtn");
+    const contactForm = document.getElementById("contactForm");
+    const sendContactBtn = document.getElementById("sendContactBtn");
+    const contactModalMsg = document.getElementById("contactModalMsg");
+
+    function setContactStatus(text, isError = false) {
+      contactModalMsg.textContent = text;
+      contactModalMsg.classList.toggle("error", isError);
+    }
+
+    function openContactModal() {
+      setContactStatus("", false);
+      contactModal.classList.add("open");
+    }
+
+    function closeContactModal() {
+      contactModal.classList.remove("open");
+    }
+
+    openContactBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openContactModal();
+    });
+
+    closeContactBtn.addEventListener("click", closeContactModal);
+    cancelContactBtn.addEventListener("click", closeContactModal);
+
+    contactModal.addEventListener("click", (e) => {
+      if (e.target === contactModal) closeContactModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && contactModal.classList.contains("open")) {
+        closeContactModal();
+      }
+    });
+
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = new FormData(contactForm);
+      if (data.get("_gotcha")) return;
+
+      sendContactBtn.disabled = true;
+      setContactStatus("Enviando...", false);
+
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          body: data,
+          headers: { Accept: "application/json" }
+        });
+
+        if (res.ok) {
+          contactForm.reset();
+          setContactStatus("¡Mensaje enviado! Gracias por escribir.", false);
+        } else {
+          setContactStatus("No se pudo enviar. Inténtalo de nuevo.", true);
+        }
+      } catch {
+        setContactStatus("Error de conexión al enviar.", true);
+      } finally {
+        sendContactBtn.disabled = false;
+      }
     });
   </script>
 </body>
